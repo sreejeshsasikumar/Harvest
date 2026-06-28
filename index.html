@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Harvest Restaurant · Fresh, Seasonal &amp; Local · Marlborough, NZ</title>
+<meta name="description" content="A fine vineyard-dining experience in Rapaura, Marlborough. Farm-to-fork menus, estate wines, charcoal cooking and authentic hospitality at The Marlborough Estate." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          canvas:   '#F6F1E7', // warm bone
+          cream:    '#FBF8F1',
+          ink:      '#23211C', // warm near-black
+          muted:    '#5C5648',
+          olive:    '#3B4430', // deep forest-olive (brand)
+          olive2:   '#566049',
+          sage:     '#8A9472',
+          clay:     '#B0593A', // terracotta CTA/accent
+          clayDark: '#964728',
+          gold:     '#BFA15B',
+        },
+        fontFamily: {
+          display: ['"Playfair Display"', 'serif'],
+          serif:   ['"Cormorant Garamond"', 'serif'],
+          sans:    ['Karla', 'system-ui', 'sans-serif'],
+        },
+        letterSpacing: { widest2: '0.32em' },
+      },
+    },
+  };
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { background:#F6F1E7; }
+
+  /* Emil: custom easing curves — built-in CSS easings lack punch */
+  :root{
+    --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* Emil: press feedback — every pressable element confirms it heard the user.
+     `body` prefix wins the cascade over Tailwind's transition-colors utility,
+     so the new transform actually animates instead of snapping. */
+  body .btn-clay, body .btn-ghost{
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease,
+                transform .16s var(--ease-out);
+  }
+  .btn-clay:active, .btn-ghost:active{ transform: scale(0.97); }
+
+  /* subtle paper grain */
+  .grain::before{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow{ font-family:'Karla',sans-serif; text-transform:uppercase; letter-spacing:.32em; font-size:.72rem; font-weight:600; }
+
+  /* image block with graceful fallback colour */
+  .imgblock{ background:linear-gradient(135deg,#3B4430,#566049 60%,#8A9472); }
+  .imgblock img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* scroll reveal — Emil: tighter & snappier (0.55s, shorter travel) */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+  .reveal.in{ opacity:1; transform:none; }
+  /* stagger delays — ~60ms steps (Emil: 30–80ms between items) */
+  .d1{ transition-delay:.04s } .d2{ transition-delay:.10s } .d3{ transition-delay:.16s }
+  .d4{ transition-delay:.22s } .d5{ transition-delay:.28s } .d6{ transition-delay:.34s }
+
+  /* reveal variants */
+  .reveal-l{ opacity:0; transform:translateX(-20px); transition:opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+  .reveal-l.in{ opacity:1; transform:none; }
+  .reveal-r{ opacity:0; transform:translateX(20px); transition:opacity .55s var(--ease-out), transform .55s var(--ease-out); }
+  .reveal-r.in{ opacity:1; transform:none; }
+  /* Emil: subtler settle (1.08 not 1.15) and snappier (0.9s) — polish, not spectacle */
+  .reveal-zoom img, .reveal-zoom video{ transform:scale(1.08); transition:transform .9s var(--ease-out); }
+  .reveal-zoom.in img, .reveal-zoom.in video{ transform:scale(1); }
+
+  /* hero line-by-line rise */
+  .hero-rise{ opacity:0; transform:translateY(40px); animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+
+  /* marquee */
+  @keyframes marq{ from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .marquee{ display:flex; width:max-content; animation:marq 34s linear infinite; }
+  .marquee-track:hover .marquee{ animation-play-state:paused; }
+
+  /* Ken Burns hero */
+  @keyframes kenburns{ from{ transform:scale(1.18) } to{ transform:scale(1) } }
+  .kenburns{ animation:kenburns 18s ease-out forwards; }
+
+  /* scroll progress bar */
+  #progress{ position:fixed; top:0; left:0; height:3px; width:0; z-index:70; background:linear-gradient(90deg,#B0593A,#BFA15B); transition:width .12s linear; }
+
+  /* scroll cue */
+  @keyframes bobble{ 0%,100%{ transform:translateY(0); opacity:.9 } 50%{ transform:translateY(8px); opacity:.45 } }
+  .scrollcue{ animation:bobble 1.8s ease-in-out infinite; }
+
+  /* floating badge */
+  @keyframes floaty{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-7px) } }
+  .floaty{ animation:floaty 4.5s ease-in-out infinite; }
+
+  /* card lift */
+  .lift{ transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }
+  .lift:hover .ic{ transform:scale(1.12) rotate(-6deg); }
+  .ic{ transition:transform .4s cubic-bezier(.2,.7,.2,1); }
+
+  /* arrow nudge */
+  .arrow{ transition:transform .3s ease; }
+
+  /* Emil: gate transform-based hovers so touch taps don't stick in a hover state */
+  @media (hover:hover) and (pointer:fine){
+    .lift:hover{ transform:translateY(-6px); }
+    .group:hover .arrow{ transform:translateX(6px); }
+  }
+
+  /* button shine */
+  .btn-clay{ position:relative; overflow:hidden; }
+  .btn-clay::after{ content:""; position:absolute; top:0; left:-120%; width:60%; height:100%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent); transform:skewX(-20deg); transition:left .6s ease; }
+  @media (hover:hover) and (pointer:fine){ .btn-clay:hover::after{ left:130%; } }
+
+  /* ===== storytelling hero (Soil → Garden → Plate) ===== */
+  .chapter-bg{ position:absolute; inset:0; opacity:0; transition:opacity .8s ease; will-change:opacity; }
+  .chapter-bg.is-active{ opacity:1; }
+  .chapter-bg .ph{ position:absolute; inset:0; }
+  /* multiple shots per chapter (images + video clips) cross-fade between each other */
+  .chapter-bg img, .chapter-bg video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1s ease; }
+  .chapter-bg img.shot-active, .chapter-bg video.shot-active{ opacity:1; }
+  .chapter-bg.is-active img.shot-active{ animation:kenburns 7s ease-out forwards; } /* slow zoom on stills only; video has its own motion */
+
+  .chapter-text{ position:absolute; left:0; right:0; bottom:0; opacity:0; transform:translateY(18px);
+    transition:opacity .5s ease, transform .5s var(--ease-out); pointer-events:none; }
+  .chapter-text.is-active{ opacity:1; transform:none; pointer-events:auto; transition-delay:.12s; }
+
+  /* journey rail */
+  .step .barwrap{ height:2px; background:rgba(251,248,241,.22); border-radius:2px; overflow:hidden; }
+  .step .bar{ display:block; height:100%; width:0; background:#BFA15B; }
+  .step.is-active .bar{ animation:barfill 4.4s linear forwards; }
+  @keyframes barfill{ from{width:0} to{width:100%} }
+  .step .num, .step .lbl{ color:rgba(251,248,241,.5); transition:color .4s ease; }
+  .step.is-active .num, .step.is-active .lbl, .step:hover .num, .step:hover .lbl{ color:#FBF8F1; }
+
+  /* ===== wine deconstruction: vine → glass ===== */
+  .flow-line{ transform:scaleX(0); transform-origin:left center; transition:transform 1.6s cubic-bezier(.2,.7,.2,1) .3s; }
+  .pour.in .flow-line{ transform:scaleX(1); }
+  .wine-fill{ transform:translateY(100%); transform-box:fill-box; transition:transform 2.6s cubic-bezier(.45,.05,.2,1) .6s; }
+  .pour.in .wine-fill{ transform:translateY(34%); }
+  .wine-surface{ opacity:0; transition:opacity .5s ease 2.7s; }
+  .pour.in .wine-surface{ opacity:.9; }
+  .pour-stream{ transform:scaleY(0); transform-origin:top center; transform-box:fill-box; opacity:0; }
+  .pour.in .pour-stream{ animation:stream 2.4s ease .15s forwards; }
+  @keyframes stream{ 0%{transform:scaleY(0);opacity:0} 15%{opacity:1} 45%{transform:scaleY(1);opacity:.9} 78%{transform:scaleY(1);opacity:.9} 100%{transform:scaleY(1);opacity:0} }
+
+  /* ===== vineyard day-cycle: sunrise → sunset (ambient, opacity+transform only) ===== */
+  .vine-sky{ position:absolute; inset:0; opacity:0; will-change:opacity; }
+  .vine-sky.dawn { background:linear-gradient(to bottom, rgba(255,150,95,.55), rgba(255,120,90,.16) 45%, transparent 70%); animation:vineDawn  40s linear infinite; }
+  .vine-sky.day  { background:linear-gradient(to bottom, rgba(150,185,225,.42), transparent 55%);                          animation:vineDay   40s linear infinite; }
+  .vine-sky.dusk { background:linear-gradient(to bottom, rgba(232,96,52,.60), rgba(120,42,82,.30) 45%, transparent 72%);  animation:vineDusk  40s linear infinite; }
+  .vine-sky.night{ background:linear-gradient(to bottom, rgba(16,24,62,.72), rgba(16,24,62,.26) 55%, transparent 82%);    animation:vineNight 40s linear infinite; }
+  .vine-sun{ position:absolute; top:0; left:0; width:46vmax; height:46vmax; margin:-23vmax 0 0 -23vmax; border-radius:9999px;
+    mix-blend-mode:screen; opacity:0; will-change:transform,opacity;
+    background:radial-gradient(circle, rgba(255,226,172,.95), rgba(255,176,96,.34) 32%, transparent 60%);
+    animation:vineSun 40s ease-in-out infinite; }
+  @keyframes vineDawn { 0%{opacity:1} 18%{opacity:.85} 30%{opacity:0} 90%{opacity:0} 100%{opacity:1} }
+  @keyframes vineDay  { 0%,14%{opacity:0} 34%{opacity:1} 52%{opacity:0} 100%{opacity:0} }
+  @keyframes vineDusk { 0%,44%{opacity:0} 63%{opacity:1} 80%{opacity:0} 100%{opacity:0} }
+  @keyframes vineNight{ 0%{opacity:0} 72%{opacity:0} 86%{opacity:1} 97%{opacity:0} 100%{opacity:0} }
+  @keyframes vineSun{
+    0%   { transform:translate(2vw, 64vh)  scale(.85); opacity:.35; } /* rising, low-left */
+    16%  { transform:translate(15vw, 33vh) scale(1);   opacity:.9; }
+    34%  { transform:translate(45vw, 14vh) scale(1.05); opacity:1; }  /* noon, overhead */
+    52%  { transform:translate(74vw, 33vh) scale(1);   opacity:.92; }
+    66%  { transform:translate(90vw, 60vh) scale(.88); opacity:.7; }  /* setting, low-right */
+    73%  { transform:translate(97vw, 80vh) scale(.82); opacity:0; }   /* set */
+    100% { transform:translate(2vw, 64vh)  scale(.85); opacity:0; }   /* night */
+  }
+
+  /* pour finale — feather the black-background clip into the section so it reads as a glowing
+     spotlight, not a pasted box; lift brightness/saturation so the wine isn't muddy */
+  .pour-media video{
+    -webkit-mask-image: radial-gradient(ellipse 70% 76% at 50% 44%, #000 42%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 76% at 50% 44%, #000 42%, transparent 100%);
+    filter: brightness(1.12) contrast(1.04) saturate(1.14);
+  }
+
+  .link-underline{ position:relative; }
+  .link-underline::after{ content:""; position:absolute; left:0; bottom:-3px; height:1px; width:0; background:currentColor; transition:width .3s ease; }
+  .link-underline:hover::after{ width:100%; }
+
+  .btn-clay{ background:#B0593A; color:#FBF8F1; }
+  .btn-clay:hover{ background:#964728; }
+  .btn-ghost{ border:1px solid rgba(251,248,241,.55); color:#FBF8F1; }
+  .btn-ghost:hover{ background:rgba(251,248,241,.12); border-color:#FBF8F1; }
+
+  /* ===== mobile drawer — Emil: slide in, don't snap (iOS-like curve) ===== */
+  #drawer{ pointer-events:none; }
+  #drawer.is-open{ pointer-events:auto; }
+  #drawerBg{ opacity:0; transition:opacity .3s ease; }
+  #drawer.is-open #drawerBg{ opacity:1; }
+  #drawerPanel{ transform:translateX(100%); transition:transform .42s var(--ease-drawer); will-change:transform; }
+  #drawer.is-open #drawerPanel{ transform:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal,.reveal-l,.reveal-r{ opacity:1 !important; transform:none !important; transition:none; }
+    .reveal-zoom img, .reveal-zoom video{ transform:none !important; transition:none; }
+    .hero-rise{ opacity:1 !important; transform:none !important; animation:none; }
+    .marquee,.kenburns,.scrollcue,.floaty{ animation:none !important; }
+    .lift:hover{ transform:none; }
+    .btn-clay::after{ display:none; }
+    .chapter-bg.is-active img.shot-active{ animation:none !important; }
+    .step.is-active .bar{ animation:none !important; width:100% !important; }
+    .flow-line{ transform:none !important; }
+    .wine-fill{ transition:none !important; transform:translateY(34%) !important; }
+    .wine-surface{ opacity:.9 !important; }
+    .pour-stream{ display:none !important; }
+    #drawerPanel, #drawerBg{ transition:none !important; }
+    .vine-sky, .vine-sun{ animation:none !important; }            /* freeze on a static golden hour */
+    .vine-sky.dusk{ opacity:.4 !important; }
+    .vine-sun{ opacity:.7 !important; transform:translate(45vw,16vh) scale(1) !important; }
+  }
+</style>
+</head>
+
+<body class="font-sans text-ink antialiased selection:bg-clay selection:text-cream">
+
+<div id="progress" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header id="nav" class="fixed top-0 inset-x-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300">
+  <nav class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div id="navbar" class="flex items-center justify-between gap-6 py-5 transition-colors duration-300">
+      <!-- left links (desktop) -->
+      <ul class="hidden lg:flex items-center gap-7 text-[0.82rem] tracking-wide text-cream/90 transition-colors">
+        <li><a href="#menus"   class="link-underline">Menus</a></li>
+        <li><a href="#wine"    class="link-underline">Wine</a></li>
+        <li><a href="#estate"  class="link-underline">The Estate</a></li>
+      </ul>
+
+      <!-- logo -->
+      <a href="#top" class="flex flex-col items-center leading-none group" aria-label="Harvest Restaurant home">
+        <svg width="22" height="26" viewBox="0 0 22 26" fill="none" class="mb-1 text-cream transition-colors" aria-hidden="true">
+          <path d="M11 25V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M11 11C11 7 8 4 4 3c0 4 3 7 7 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M11 9c0-4 3-7 7-8 0 4-3 7-7 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <span class="font-display text-2xl tracking-[0.34em] pl-[0.34em] text-cream transition-colors">HARVEST</span>
+      </a>
+
+      <!-- right links + CTA (desktop) -->
+      <div class="hidden lg:flex items-center gap-7 text-[0.82rem] tracking-wide text-cream/90">
+        <a href="#events"   class="link-underline">Events</a>
+        <a href="#visit"    class="link-underline">Visit</a>
+        <a href="#book" class="btn-clay rounded-full px-5 py-2 text-[0.78rem] tracking-widest2 uppercase font-semibold cursor-pointer transition-colors duration-200">Book a Table</a>
+      </div>
+
+      <!-- mobile toggle -->
+      <button id="menuBtn" class="lg:hidden text-cream p-2 -mr-2 cursor-pointer" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- mobile drawer -->
+<div id="drawer" class="fixed inset-0 z-[60]">
+  <div id="drawerBg" class="absolute inset-0 bg-ink/60 backdrop-blur-sm"></div>
+  <div id="drawerPanel" class="absolute right-0 top-0 h-full w-[82%] max-w-sm bg-olive text-cream px-7 py-7 shadow-2xl flex flex-col">
+    <div class="flex items-center justify-between">
+      <span class="font-display text-xl tracking-[0.3em] pl-[0.3em]">HARVEST</span>
+      <button id="closeBtn" class="p-2 -mr-2 cursor-pointer" aria-label="Close menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav class="mt-10 flex flex-col gap-1 font-serif text-2xl">
+      <a href="#menus"  class="drawer-link py-3 border-b border-cream/15">Menus</a>
+      <a href="#wine"   class="drawer-link py-3 border-b border-cream/15">Wine &amp; Beverages</a>
+      <a href="#estate" class="drawer-link py-3 border-b border-cream/15">The Estate</a>
+      <a href="#events" class="drawer-link py-3 border-b border-cream/15">Events</a>
+      <a href="#visit"  class="drawer-link py-3 border-b border-cream/15">Visit &amp; Hours</a>
+    </nav>
+    <a href="#book" class="drawer-link btn-clay mt-auto text-center rounded-full px-6 py-3.5 uppercase tracking-widest2 text-sm font-semibold">Book a Table</a>
+  </div>
+</div>
+
+<!-- ============ HERO · Soil → Garden → Plate ============ -->
+<section id="top" class="relative h-[100svh] min-h-[660px] flex items-end overflow-hidden bg-ink">
+
+  <!-- chapter backgrounds · cinematic video montage; each shot lazy-loads & plays only while active -->
+  <div class="absolute inset-0">
+    <!-- 0 · Soil → field & harvest -->
+    <div class="chapter-bg is-active" data-i="0">
+      <div class="ph" style="background:linear-gradient(135deg,#3b2c1c,#5c4327 65%,#7a5a33)"></div>
+      <video class="shot-active" muted loop playsinline preload="none" aria-label="Hands harvesting fresh vegetables from the ground"
+        poster="https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/7655575/7655575-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" aria-label="Close-up of vegetables growing on the farm"
+        poster="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/7456696/7456696-hd_1280_720_30fps.mp4" type="video/mp4"></video>
+    </div>
+    <!-- 1 · Garden → chopping veg & herbs -->
+    <div class="chapter-bg" data-i="1">
+      <div class="ph" style="background:linear-gradient(135deg,#27331c,#3B4430 60%,#566049)"></div>
+      <video class="shot-active" muted loop playsinline preload="none" aria-label="Chef chopping fresh vegetables on a board"
+        poster="https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/3209214/3209214-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" aria-label="Chef slicing herbs and ingredients in the kitchen"
+        poster="https://images.unsplash.com/photo-1471193945509-9ad0617afabf?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/8625875/8625875-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+    </div>
+    <!-- 2 · Fire → grill & sizzle -->
+    <div class="chapter-bg" data-i="2">
+      <div class="ph" style="background:linear-gradient(135deg,#2a1712,#5e2b18 55%,#964728)"></div>
+      <video class="shot-active" muted loop playsinline preload="none" aria-label="A steak searing over open flames on the grill"
+        poster="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/8523233/8523233-hd_1280_720_30fps.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" aria-label="Meat sizzling in a hot pan"
+        poster="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/4702555/4702555-hd_1280_720_29fps.mp4" type="video/mp4"></video>
+    </div>
+    <!-- 3 · Plate → plating, serving to table & tableside wine -->
+    <div class="chapter-bg" data-i="3">
+      <div class="ph" style="background:linear-gradient(135deg,#3b2c12,#7a5a33 55%,#B0593A)"></div>
+      <video class="shot-active" muted loop playsinline preload="none" aria-label="A chef artfully plating and garnishing dishes"
+        poster="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/3297795/3297795-uhd_2732_1440_25fps.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" aria-label="A plated dish being served at the table"
+        poster="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/5740030/5740030-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+      <video muted loop playsinline preload="none" aria-label="Wine being poured into a glass at the table"
+        poster="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1280&q=70">
+        <source src="https://videos.pexels.com/video-files/5617252/5617252-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+    </div>
+  </div>
+
+  <!-- overlays -->
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/40"></div>
+  <div class="absolute inset-0 bg-gradient-to-r from-ink/55 to-transparent"></div>
+
+  <!-- social -->
+  <div class="absolute right-5 sm:right-8 top-1/2 -translate-y-1/2 hidden md:flex flex-col gap-4 text-cream/80 z-20">
+    <a href="#" aria-label="Harvest on Instagram" class="hover:text-cream transition-colors cursor-pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="#" aria-label="Harvest on Facebook" class="hover:text-cream transition-colors cursor-pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3l.4-3H14V4.3c0-.8.3-1.3 1.5-1.3H17V.4A22 22 0 0 0 14.6 0C12 0 10.5 1.5 10.5 4v2H8v3h2.5v9H14z"/></svg>
+    </a>
+  </div>
+
+  <!-- award badge -->
+  <div class="absolute left-5 sm:left-8 top-28 sm:top-32 z-20">
+    <div class="floaty flex items-center gap-3 rounded-full bg-cream/95 px-4 py-2 shadow-lg">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B0593A" stroke-width="1.6"><path d="M12 15a5 5 0 100-10 5 5 0 000 10z"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>
+      <span class="text-[0.7rem] uppercase tracking-widest2 font-semibold text-olive">NZ Cuisine Award Winner</span>
+    </div>
+  </div>
+
+  <!-- content -->
+  <div class="relative z-20 w-full mx-auto max-w-7xl px-5 sm:px-8 pb-9 sm:pb-12">
+    <span class="hero-rise eyebrow text-gold inline-block" style="animation-delay:.15s">The Harvest Journey · Soil → Garden → Fire → Plate</span>
+
+    <!-- chapter stage -->
+    <div class="relative mt-5 min-h-[13.5rem] sm:min-h-[15.5rem] lg:min-h-[16.5rem]">
+      <!-- 0 · Soil -->
+      <div class="chapter-text is-active" data-i="0">
+        <h1 class="font-display text-cream text-[2.7rem] leading-[0.98] sm:text-6xl lg:text-[4.7rem] max-w-3xl">It begins in the soil.</h1>
+        <p class="mt-5 max-w-xl font-serif text-xl sm:text-2xl text-cream/85 leading-relaxed">Sustainable, organic ground — tended by hand, season after season, in the heart of Marlborough.</p>
+      </div>
+      <!-- 1 · Garden -->
+      <div class="chapter-text" data-i="1">
+        <h1 class="font-display text-cream text-[2.7rem] leading-[0.98] sm:text-6xl lg:text-[4.7rem] max-w-3xl">Grown in our garden.</h1>
+        <p class="mt-5 max-w-xl font-serif text-xl sm:text-2xl text-cream/85 leading-relaxed">Organic seasonal vegetables, picked steps from the kitchen door and never far from the vine.</p>
+      </div>
+      <!-- 2 · Fire -->
+      <div class="chapter-text" data-i="2">
+        <h1 class="font-display text-cream text-[2.7rem] leading-[0.98] sm:text-6xl lg:text-[4.7rem] max-w-3xl">Kissed by the coals.</h1>
+        <p class="mt-5 max-w-xl font-serif text-xl sm:text-2xl text-cream/85 leading-relaxed">Fired in the only Mibrasa charcoal oven in the region — smoke, sear and a depth you can taste in every bite.</p>
+      </div>
+      <!-- 3 · Plate -->
+      <div class="chapter-text" data-i="3">
+        <h1 class="font-display text-cream text-[2.7rem] leading-[0.98] sm:text-6xl lg:text-[4.7rem] max-w-3xl">Onto your plate.</h1>
+        <p class="mt-5 max-w-xl font-serif text-xl sm:text-2xl text-cream/85 leading-relaxed">Plated, poured and quietly considered. Fork-to-fork dining — it doesn’t get any fresher than this.</p>
+      </div>
+    </div>
+
+    <div class="hero-rise mt-8 flex flex-wrap items-center gap-4" style="animation-delay:.9s">
+      <a href="#book" class="btn-clay rounded-full px-8 py-4 text-sm uppercase tracking-widest2 font-semibold cursor-pointer transition-colors duration-200">Book a Table</a>
+      <a href="#menus" class="btn-ghost rounded-full px-8 py-4 text-sm uppercase tracking-widest2 font-semibold cursor-pointer transition-colors duration-200">View the Menus</a>
+    </div>
+
+    <!-- journey rail -->
+    <div class="hero-rise mt-11 grid grid-cols-4 gap-3 sm:gap-6 max-w-3xl" style="animation-delay:1.1s" role="tablist" aria-label="The Harvest journey">
+      <button class="step is-active text-left cursor-pointer" data-i="0" role="tab" aria-label="Chapter one: Soil">
+        <div class="barwrap mb-3"><span class="bar"></span></div>
+        <div class="flex items-baseline gap-2"><span class="num font-display text-base">01</span><span class="lbl text-[0.7rem] font-semibold uppercase tracking-widest2">Soil</span></div>
+      </button>
+      <button class="step text-left cursor-pointer" data-i="1" role="tab" aria-label="Chapter two: Garden">
+        <div class="barwrap mb-3"><span class="bar"></span></div>
+        <div class="flex items-baseline gap-2"><span class="num font-display text-base">02</span><span class="lbl text-[0.7rem] font-semibold uppercase tracking-widest2">Garden</span></div>
+      </button>
+      <button class="step text-left cursor-pointer" data-i="2" role="tab" aria-label="Chapter three: Fire">
+        <div class="barwrap mb-3"><span class="bar"></span></div>
+        <div class="flex items-baseline gap-2"><span class="num font-display text-base">03</span><span class="lbl text-[0.7rem] font-semibold uppercase tracking-widest2">Fire</span></div>
+      </button>
+      <button class="step text-left cursor-pointer" data-i="3" role="tab" aria-label="Chapter four: Plate">
+        <div class="barwrap mb-3"><span class="bar"></span></div>
+        <div class="flex items-baseline gap-2"><span class="num font-display text-base">04</span><span class="lbl text-[0.7rem] font-semibold uppercase tracking-widest2">Plate</span></div>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee-track bg-olive text-cream/90 overflow-hidden border-y border-cream/10">
+  <div class="marquee py-4">
+    <div class="flex items-center gap-10 pr-10 font-serif text-lg whitespace-nowrap">
+      <span>Farm to Fork</span><span class="text-gold">✦</span>
+      <span>Mibrasa Charcoal Oven</span><span class="text-gold">✦</span>
+      <span>Estate-Grown Wine</span><span class="text-gold">✦</span>
+      <span>Organic Garden</span><span class="text-gold">✦</span>
+      <span>The Marlborough Estate</span><span class="text-gold">✦</span>
+    </div>
+    <div class="flex items-center gap-10 pr-10 font-serif text-lg whitespace-nowrap" aria-hidden="true">
+      <span>Farm to Fork</span><span class="text-gold">✦</span>
+      <span>Mibrasa Charcoal Oven</span><span class="text-gold">✦</span>
+      <span>Estate-Grown Wine</span><span class="text-gold">✦</span>
+      <span>Organic Garden</span><span class="text-gold">✦</span>
+      <span>The Marlborough Estate</span><span class="text-gold">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ETHOS ============ -->
+<section id="ethos" class="relative py-24 sm:py-32 grain">
+  <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+    <div class="lg:col-span-6 reveal-l">
+      <span class="eyebrow text-clay">Our Ethos</span>
+      <h2 class="mt-4 font-display text-4xl sm:text-5xl leading-tight text-ink">
+        Where guests arrive as visitors and leave as friends.
+      </h2>
+      <div class="mt-7 space-y-5 font-serif text-xl leading-relaxed text-muted">
+        <p>We celebrate authentic hospitality — a place to relax, enjoy, and have your every need quietly anticipated. Every detail of the restaurant is guided by this single philosophy.</p>
+        <p>Settle into one of two stunning dining rooms, our wine-tasting room, or the Orangery that opens onto the garden deck — soaking up the Marlborough sun alongside the gastronomy on offer. Or find a shady corner in the gardens with a small bite and a refreshing glass.</p>
+      </div>
+      <div class="mt-9 flex flex-wrap gap-x-10 gap-y-4 text-sm">
+        <div><div class="font-display text-3xl text-olive count" data-count="16">0</div><div class="eyebrow text-muted mt-1">Acre Estate</div></div>
+        <div><div class="font-display text-3xl text-olive count" data-count="7">0</div><div class="eyebrow text-muted mt-1">Days a Week</div></div>
+        <div><div class="font-display text-3xl text-olive count" data-count="1">0</div><div class="eyebrow text-muted mt-1">Charcoal Oven in the Region</div></div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 reveal-r">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="reveal-zoom imgblock rounded-2xl overflow-hidden aspect-[3/4] shadow-sm">
+          <img src="https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&w=900&q=80" alt="Freshly harvested organic vegetables from the garden" onerror="this.style.display='none'">
+        </div>
+        <div class="reveal-zoom imgblock rounded-2xl overflow-hidden aspect-[3/4] shadow-sm">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80" alt="Elegant dining room set for service" onerror="this.style.display='none'">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCES (PILLARS) ============ -->
+<section id="menus" class="bg-cream py-24 sm:py-32 border-y border-ink/5">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="max-w-2xl reveal">
+      <span class="eyebrow text-clay">The Harvest Experience</span>
+      <h2 class="mt-4 font-display text-4xl sm:text-5xl text-ink leading-tight">Five reasons the table feels like home.</h2>
+    </div>
+
+    <div class="mt-14 grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Seasonal Menus (large) -->
+      <article id="seasonal" class="reveal d1 group relative md:col-span-2 lg:col-span-3 rounded-3xl overflow-hidden min-h-[360px] imgblock">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1400&q=80" alt="Seasonal farm-to-fork plated dish" class="absolute inset-0 transition-transform duration-700 group-hover:scale-105" onerror="this.style.display='none'">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent"></div>
+        <div class="relative z-10 h-full flex flex-col justify-end p-8">
+          <span class="eyebrow text-gold">Farm to Fork</span>
+          <h3 class="mt-3 font-display text-3xl text-cream">Seasonal Menus</h3>
+          <p class="mt-3 max-w-md font-serif text-lg text-cream/85 leading-relaxed">Driven by quality and familiar ingredients — plentiful seafood, wild game, lamb &amp; beef, and an abundance of fruit and vegetables, changing with the season.</p>
+          <a href="#" class="mt-5 inline-flex items-center gap-2 text-cream text-sm uppercase tracking-widest2 font-semibold link-underline w-max cursor-pointer">View Sample Menu
+            <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+
+      <!-- Charcoal -->
+      <article class="reveal d2 lift group relative rounded-3xl overflow-hidden min-h-[320px] ring-1 ring-ink/10 hover:shadow-xl">
+        <video class="card-vid absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" muted loop playsinline preload="none"
+          poster="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1000&q=70" aria-label="Flames rising over a charcoal grill">
+          <source src="https://videos.pexels.com/video-files/4781575/4781575-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/92 via-ink/72 to-ink/50"></div>
+        <div class="relative z-10 h-full flex flex-col p-8">
+          <div class="ic h-11 w-11 rounded-full bg-cream/15 backdrop-blur-sm flex items-center justify-center text-cream">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c1.5 2 .5 3.5 0 4.5C11 9 11 11 13 12c1-.5 1.5-2 1-3 2 1.5 3 4 3 6a5 5 0 11-10 0c0-2.5 1.5-4 2.5-5.5C10.5 7 11 5 12 3z"/></svg>
+          </div>
+          <h3 class="mt-5 font-display text-2xl text-cream">Charcoal Cooking</h3>
+          <p class="mt-3 font-serif text-lg text-cream/85 leading-relaxed flex-1">Our Mibrasa charcoal oven — the only one in the region and a fixture of Michelin kitchens — adds another dimension to the language of gastronomy.</p>
+        </div>
+      </article>
+
+      <!-- Wine -->
+      <article id="wine" class="reveal d3 lift group relative rounded-3xl overflow-hidden min-h-[320px] ring-1 ring-ink/10 hover:shadow-xl">
+        <video class="card-vid absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" muted loop playsinline preload="none"
+          poster="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1000&q=70">
+          <source src="https://videos.pexels.com/video-files/5617252/5617252-hd_1280_720_25fps.mp4" type="video/mp4"></video>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/92 via-ink/72 to-ink/50"></div>
+        <div class="relative z-10 h-full flex flex-col p-8">
+          <div class="ic h-11 w-11 rounded-full bg-cream/15 backdrop-blur-sm flex items-center justify-center text-cream">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3h8l-.5 6a3.5 3.5 0 01-7 0L8 3zM12 15v5M9 21h6"/></svg>
+          </div>
+          <h3 class="mt-5 font-display text-2xl text-cream">Wine &amp; Beverages</h3>
+          <p class="mt-3 font-serif text-lg text-cream/85 leading-relaxed flex-1">A curated Marlborough &amp; NZ list from smaller wineries and rare vintages — plus our own estate label, <em>“The Marlborough.”</em> Garden-driven cocktails and local brews on tap.</p>
+        </div>
+      </article>
+
+      <!-- Garden -->
+      <article class="reveal d4 lift group relative rounded-3xl overflow-hidden min-h-[320px] ring-1 ring-ink/10 hover:shadow-xl">
+        <video class="card-vid absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" muted loop playsinline preload="none"
+          poster="https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&w=1000&q=70">
+          <source src="https://videos.pexels.com/video-files/7456696/7456696-hd_1280_720_30fps.mp4" type="video/mp4"></video>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/92 via-ink/72 to-ink/50"></div>
+        <div class="relative z-10 h-full flex flex-col p-8">
+          <div class="ic h-11 w-11 rounded-full bg-cream/15 backdrop-blur-sm flex items-center justify-center text-cream">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21V11M12 11c0-3-2-5-6-5 0 4 3 5 6 5zM12 11c0-3 2-5 6-5 0 4-3 5-6 5z"/></svg>
+          </div>
+          <h3 class="mt-5 font-display text-2xl text-cream">Organic Garden</h3>
+          <p class="mt-3 font-serif text-lg text-cream/85 leading-relaxed flex-1">Organic seasonal vegetables grown on-site and fed straight into the kitchen. Our fork-to-fork philosophy — it doesn’t get any fresher than this.</p>
+        </div>
+      </article>
+
+      <!-- Estate (wide) -->
+      <article id="estate" class="reveal d5 group relative md:col-span-2 lg:col-span-3 rounded-3xl overflow-hidden min-h-[300px] imgblock">
+        <img src="https://images.unsplash.com/photo-1474722883778-792e7990302f?auto=format&fit=crop&w=1400&q=80" alt="Marlborough vineyard rows under open sky" class="absolute inset-0 transition-transform duration-700 group-hover:scale-105" onerror="this.style.display='none'">
+        <div class="absolute inset-0 bg-gradient-to-t from-olive/90 via-olive/45 to-transparent"></div>
+        <div class="relative z-10 h-full flex flex-col justify-end p-8">
+          <span class="eyebrow text-gold">16 Acres · 10 Rooms · 4-Acre Vineyard</span>
+          <h3 class="mt-3 font-display text-3xl text-cream">The Marlborough Estate</h3>
+          <p class="mt-3 max-w-lg font-serif text-lg text-cream/85 leading-relaxed">A boutique hotel, restaurant, vineyard and sprawling gardens. Sustainable, organic estate wines — made in tiny quantities, poured only here and at the hotel.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WINE DECONSTRUCTION · Vine → Glass ============ -->
+<section id="wine-process" class="relative bg-ink text-cream py-24 sm:py-32 overflow-hidden">
+  <!-- hero backdrop · estate vineyard, fading into the dark -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[78%] z-0 overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=2000&q=80" alt="Estate vineyard rows through a day, from sunrise to sunset" class="reveal-zoom w-full h-full object-cover object-[center_30%]" onerror="this.style.display='none'">
+    <!-- day-cycle: sky washes dawn → day → dusk → night while the sun arcs overhead -->
+    <div class="vine-sky dawn"></div>
+    <div class="vine-sky day"></div>
+    <div class="vine-sky dusk"></div>
+    <div class="vine-sky night"></div>
+    <div class="vine-sun"></div>
+    <!-- readability overlays sit on top so text stays legible through every phase -->
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/78 to-ink"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/30 to-ink/45"></div>
+  </div>
+
+  <!-- ambient wine glow -->
+  <div class="pointer-events-none absolute -bottom-40 right-0 w-[42rem] h-[42rem] rounded-full bg-clay/20 blur-[130px]"></div>
+  <div class="pointer-events-none absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-olive/40 blur-[130px]"></div>
+
+  <div class="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="max-w-2xl reveal">
+      <span class="eyebrow text-gold">The Estate Wine · “The Marlborough”</span>
+      <h2 class="mt-4 font-display text-5xl sm:text-6xl leading-[1.05]">From vine to glass, deconstructed.</h2>
+      <p class="mt-5 font-serif text-xl text-cream/80 leading-relaxed">Four acres, low yields and a patient hand. Here is how a single Marlborough grape becomes the glass of red in front of you.</p>
+    </div>
+
+    <div class="pour mt-16">
+      <!-- step strip -->
+      <div class="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
+        <!-- connecting flow line (desktop) -->
+        <div class="flow-line hidden lg:block absolute top-7 left-[12.5%] right-[12.5%] h-px bg-gold/60"></div>
+
+        <!-- 01 Grow -->
+        <div class="vstep reveal d1 relative flex flex-col items-center text-center">
+          <div class="relative z-10 h-14 w-14 rounded-full bg-cream/[0.06] border border-cream/20 flex items-center justify-center text-gold">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M12 8V5M12 5c0-1 1-2 2.5-2" stroke-linecap="round"/>
+              <circle cx="9" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="15" cy="11" r="2"/>
+              <circle cx="10.5" cy="15" r="2"/><circle cx="13.5" cy="15" r="2"/><circle cx="12" cy="19" r="2"/>
+            </svg>
+          </div>
+          <div class="mt-5 font-sans text-xs uppercase tracking-widest2 text-gold/80">01</div>
+          <h3 class="mt-1 font-display text-2xl">Grow</h3>
+          <p class="mt-2 font-serif text-lg leading-snug text-cream/60 max-w-[15rem]">Sauvignon, Riesling, Merlot &amp; Malbec vines — four acres, hand-tended at deliberately low yield.</p>
+        </div>
+
+        <!-- 02 Harvest -->
+        <div class="vstep reveal d2 relative flex flex-col items-center text-center">
+          <div class="relative z-10 h-14 w-14 rounded-full bg-cream/[0.06] border border-cream/20 flex items-center justify-center text-gold">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+              <path d="M4 9h16l-1.4 8.6a2 2 0 01-2 1.7H7.4a2 2 0 01-2-1.7L4 9z"/>
+              <path d="M8.5 9l2.5-5M15.5 9l-2.5-5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mt-5 font-sans text-xs uppercase tracking-widest2 text-gold/80">02</div>
+          <h3 class="mt-1 font-display text-2xl">Harvest</h3>
+          <p class="mt-2 font-serif text-lg leading-snug text-cream/60 max-w-[15rem]">Picked late and sparingly, so every grape carries depth and concentration.</p>
+        </div>
+
+        <!-- 03 Bottle -->
+        <div class="vstep reveal d3 relative flex flex-col items-center text-center">
+          <div class="relative z-10 h-14 w-14 rounded-full bg-cream/[0.06] border border-cream/20 flex items-center justify-center text-gold">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+              <path d="M10 3h4M10.5 3v3.2c0 .6-.3 1.1-.8 1.5C8.5 8.6 8 9.7 8 11v8a2 2 0 002 2h4a2 2 0 002-2v-8c0-1.3-.5-2.4-1.7-3.3-.5-.4-.8-.9-.8-1.5V3"/>
+              <path d="M8 13h8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mt-5 font-sans text-xs uppercase tracking-widest2 text-gold/80">03</div>
+          <h3 class="mt-1 font-display text-2xl">Bottle</h3>
+          <p class="mt-2 font-serif text-lg leading-snug text-cream/60 max-w-[15rem]">Made on site in tiny batches and rested under our own label, “The Marlborough.”</p>
+        </div>
+
+        <!-- 04 Pour -->
+        <div class="vstep reveal d4 relative flex flex-col items-center text-center">
+          <div class="relative z-10 h-14 w-14 rounded-full bg-clay/20 border border-clay/50 flex items-center justify-center text-gold">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+              <path d="M7 4h10l-1 6a4 4 0 01-8 0L7 4z"/><path d="M12 14v5M9 21h6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mt-5 font-sans text-xs uppercase tracking-widest2 text-gold/80">04</div>
+          <h3 class="mt-1 font-display text-2xl">Pour</h3>
+          <p class="mt-2 font-serif text-lg leading-snug text-cream/60 max-w-[15rem]">Served only here and at the boutique hotel — never sold beyond the gate.</p>
+        </div>
+      </div>
+
+      <!-- pour finale (real photography) -->
+      <div class="mt-20 flex flex-col items-center text-center reveal">
+        <figure class="pour-media reveal-zoom relative w-full max-w-md aspect-[4/5]">
+          <video class="h-full w-full object-cover" autoplay muted loop playsinline preload="metadata" data-pour
+                 poster="https://images.pexels.com/videos/8093236/alcohol-alcoholic-drink-bar-bottle-8093236.jpeg?auto=compress&cs=tinysrgb&w=900"
+                 aria-label="Red wine being poured into a glass">
+            <source src="https://videos.pexels.com/video-files/8093236/8093236-sd_540_960_30fps.mp4" type="video/mp4">
+            <source src="https://videos.pexels.com/video-files/8093236/8093236-hd_720_1280_30fps.mp4" type="video/mp4">
+          </video>
+          <figcaption class="absolute bottom-6 left-0 right-0 eyebrow text-cream/85 pointer-events-none">The Pour · “The Marlborough”</figcaption>
+        </figure>
+        <p class="mt-7 font-serif text-xl text-cream/70 max-w-sm">A glass that travelled barely a hundred metres — from our vines to your table.</p>
+        <a href="#book" class="mt-7 btn-clay rounded-full px-8 py-4 text-sm uppercase tracking-widest2 font-semibold cursor-pointer transition-colors duration-200">Reserve a Tasting</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRESS QUOTE ============ -->
+<section class="relative bg-olive text-cream py-24 sm:py-32 grain overflow-hidden">
+  <div class="relative z-10 mx-auto max-w-4xl px-5 sm:px-8 text-center reveal">
+    <svg class="mx-auto text-gold mb-8" width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 7H5a3 3 0 00-3 3v3a3 3 0 003 3h2v-2H5a1 1 0 01-1-1v-.5A2.5 2.5 0 016.5 13H9zM20 7h-4a3 3 0 00-3 3v3a3 3 0 003 3h2v-2h-2a1 1 0 01-1-1v-.5a2.5 2.5 0 012.5-2.5H20z"/></svg>
+    <blockquote class="font-display text-3xl sm:text-[2.6rem] leading-[1.25] italic">
+      A fine vineyard-dining experience. The sense of belonging in this setting is all-pervasive.
+    </blockquote>
+    <div class="mt-8 eyebrow text-gold">Kelli Brett · Cuisine Magazine</div>
+  </div>
+</section>
+
+<!-- ============ HOURS / VISIT ============ -->
+<section id="visit" class="py-24 sm:py-32">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8 grid lg:grid-cols-2 gap-14 lg:gap-20 items-start">
+    <div class="reveal-l">
+      <span class="eyebrow text-clay">Service Hours</span>
+      <h2 class="mt-4 font-display text-4xl sm:text-5xl text-ink leading-tight">A day, the Harvest way.</h2>
+      <p class="mt-5 font-serif text-xl text-muted leading-relaxed max-w-md">From a sunlit lunch to aperitivo hour and a charcoal-kissed dinner — we keep the doors open seven days for the evening.</p>
+
+      <ul class="mt-10 divide-y divide-ink/10 border-y border-ink/10">
+        <li class="flex items-baseline justify-between gap-4 py-4">
+          <div><div class="font-display text-xl text-ink">Lunch</div><div class="text-sm text-muted mt-0.5">Sundays only · groups of 10+ Mon–Sat</div></div>
+          <div class="font-sans tabular-nums text-ink/80 whitespace-nowrap">11:30 – 15:00</div>
+        </li>
+        <li class="flex items-baseline justify-between gap-4 py-4">
+          <div><div class="font-display text-xl text-ink">Wine Appreciation</div><div class="text-sm text-muted mt-0.5">Seven days</div></div>
+          <div class="font-sans tabular-nums text-ink/80 whitespace-nowrap">15:00 – 16:00</div>
+        </li>
+        <li class="flex items-baseline justify-between gap-4 py-4">
+          <div><div class="font-display text-xl text-ink">Aperitivo Hour</div><div class="text-sm text-muted mt-0.5">Seven days</div></div>
+          <div class="font-sans tabular-nums text-ink/80 whitespace-nowrap">16:00 – 17:00</div>
+        </li>
+        <li class="flex items-baseline justify-between gap-4 py-4">
+          <div><div class="font-display text-xl text-ink">Dinner</div><div class="text-sm text-muted mt-0.5">Seven days</div></div>
+          <div class="font-sans tabular-nums text-ink/80 whitespace-nowrap">17:00 – 20:30</div>
+        </li>
+      </ul>
+      <p class="mt-6 text-sm text-muted/90 leading-relaxed max-w-md">Reservations are strongly encouraged. A 15% surcharge applies on public holidays. To protect our native bird habitat, pets are not permitted on site.</p>
+    </div>
+
+    <!-- booking card -->
+    <div id="book" class="reveal-r relative rounded-3xl bg-olive text-cream p-8 sm:p-10 shadow-xl overflow-hidden grain">
+      <div class="relative z-10">
+        <span class="eyebrow text-gold">Reserve</span>
+        <h3 class="mt-3 font-display text-3xl">Book a Table</h3>
+        <p class="mt-2 font-serif text-lg text-cream/80">Tell us when, and we’ll have your table waiting.</p>
+
+        <form class="mt-7 space-y-5" onsubmit="event.preventDefault(); this.reset(); document.getElementById('bookMsg').classList.remove('hidden');">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="bname" class="block text-xs uppercase tracking-widest2 text-cream/70 mb-2">Name</label>
+              <input id="bname" type="text" required placeholder="Your name" class="w-full rounded-xl bg-cream/10 border border-cream/20 px-4 py-3 text-cream placeholder-cream/40 focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent">
+            </div>
+            <div>
+              <label for="bguests" class="block text-xs uppercase tracking-widest2 text-cream/70 mb-2">Guests</label>
+              <select id="bguests" class="w-full rounded-xl bg-cream/10 border border-cream/20 px-4 py-3 text-cream focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent cursor-pointer">
+                <option class="text-ink">2 guests</option><option class="text-ink">3 guests</option><option class="text-ink">4 guests</option><option class="text-ink">5 guests</option><option class="text-ink">6+ guests</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="bdate" class="block text-xs uppercase tracking-widest2 text-cream/70 mb-2">Date</label>
+              <input id="bdate" type="date" class="w-full rounded-xl bg-cream/10 border border-cream/20 px-4 py-3 text-cream focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent cursor-pointer">
+            </div>
+            <div>
+              <label for="btime" class="block text-xs uppercase tracking-widest2 text-cream/70 mb-2">Service</label>
+              <select id="btime" class="w-full rounded-xl bg-cream/10 border border-cream/20 px-4 py-3 text-cream focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent cursor-pointer">
+                <option class="text-ink">Aperitivo (16:00)</option><option class="text-ink">Dinner (17:00–20:30)</option><option class="text-ink">Lunch (Sun)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-clay w-full rounded-full px-6 py-4 text-sm uppercase tracking-widest2 font-semibold cursor-pointer transition-colors duration-200">Request Reservation</button>
+          <p id="bookMsg" class="hidden text-center text-sm text-gold font-serif text-lg">Thank you — we’ll confirm your table by email shortly.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIAL ============ -->
+<section class="bg-canvas py-20 sm:py-28 border-y border-ink/5">
+  <div class="mx-auto max-w-4xl px-5 sm:px-8 text-center reveal">
+    <div class="flex justify-center gap-1 text-gold mb-6" aria-label="Five star rating">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.6 1.7 6.8L12 17l-6.1 3.5 1.7-6.8L2.3 9.1l7-.6z"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.6 1.7 6.8L12 17l-6.1 3.5 1.7-6.8L2.3 9.1l7-.6z"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.6 1.7 6.8L12 17l-6.1 3.5 1.7-6.8L2.3 9.1l7-.6z"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.6 1.7 6.8L12 17l-6.1 3.5 1.7-6.8L2.3 9.1l7-.6z"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.6 1.7 6.8L12 17l-6.1 3.5 1.7-6.8L2.3 9.1l7-.6z"/></svg>
+    </div>
+    <p class="font-serif text-2xl sm:text-3xl leading-relaxed text-ink italic">
+      “From the moment we stepped onto the property we were awed. We had the lamb shoulder for two with vegetables from the garden — I honestly never wanted dinner to end. A dinner we’ll be talking about for a long time.”
+    </p>
+    <div class="mt-7 eyebrow text-clay">G8tors5 · Best dinner in NZ</div>
+  </div>
+</section>
+
+<!-- ============ EVENTS CTA ============ -->
+<section id="events" class="relative py-28 sm:py-36 imgblock overflow-hidden">
+  <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=2000&q=80" alt="An elegant long table set with florals and linen for a vineyard celebration" class="parallax absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover will-change-transform" onerror="this.style.display='none'">
+  <!-- olive multiply unifies the photo with the brand palette -->
+  <div class="absolute inset-0 bg-olive/35 mix-blend-multiply"></div>
+  <!-- directional gradient: depth + legibility behind the centred text -->
+  <div class="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/40 to-ink/85"></div>
+  <div class="relative z-10 mx-auto max-w-3xl px-5 sm:px-8 text-center reveal">
+    <span class="eyebrow text-gold">Events &amp; Private Dining</span>
+    <h2 class="mt-4 font-display text-4xl sm:text-6xl text-cream leading-tight">From a dinner for two to a vineyard wedding.</h2>
+    <p class="mt-5 font-serif text-xl text-cream/85 leading-relaxed max-w-xl mx-auto">Our many spaces — dining rooms, the Orangery, the gardens, the vineyard — mean there’s a perfect setting for every occasion. Let’s plan yours.</p>
+    <a href="#book" class="mt-9 inline-block btn-clay rounded-full px-9 py-4 text-sm uppercase tracking-widest2 font-semibold cursor-pointer transition-colors duration-200">Enquire Now</a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="bg-ink text-cream/75 pt-20 pb-10">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="grid md:grid-cols-4 gap-12">
+      <div class="md:col-span-1">
+        <div class="flex flex-col items-start leading-none">
+          <svg width="20" height="24" viewBox="0 0 22 26" fill="none" class="mb-1 text-gold" aria-hidden="true">
+            <path d="M11 25V8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M11 11C11 7 8 4 4 3c0 4 3 7 7 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M11 9c0-4 3-7 7-8 0 4-3 7-7 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-display text-xl tracking-[0.3em] pl-[0.3em] text-cream">HARVEST</span>
+        </div>
+        <p class="mt-4 font-serif text-lg text-cream/60 leading-relaxed">Fresh, seasonal &amp; local — at The Marlborough Estate.</p>
+      </div>
+
+      <div>
+        <h4 class="eyebrow text-gold">Visit</h4>
+        <address class="mt-4 not-italic font-serif text-lg leading-relaxed text-cream/70">
+          776 Rapaura Road,<br>Rapaura, Marlborough,<br>New Zealand
+        </address>
+      </div>
+
+      <div>
+        <h4 class="eyebrow text-gold">Contact</h4>
+        <ul class="mt-4 space-y-2 font-serif text-lg text-cream/70">
+          <li><a href="tel:+6435705700" class="link-underline hover:text-cream transition-colors">+64 (03) 570 5700</a></li>
+          <li><a href="mailto:reservations@harvestrestaurant.co.nz" class="link-underline hover:text-cream transition-colors break-all">reservations@harvestrestaurant.co.nz</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="eyebrow text-gold">Explore</h4>
+        <ul class="mt-4 space-y-2 font-sans text-[0.95rem] text-cream/70">
+          <li><a href="#menus" class="link-underline hover:text-cream transition-colors">Sample Menus</a></li>
+          <li><a href="#wine" class="link-underline hover:text-cream transition-colors">Wine Appreciation</a></li>
+          <li><a href="#events" class="link-underline hover:text-cream transition-colors">Events &amp; Private Dining</a></li>
+          <li><a href="#" class="link-underline hover:text-cream transition-colors">Gift Vouchers</a></li>
+          <li><a href="#" class="link-underline hover:text-cream transition-colors">We Are Hiring</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-16 pt-7 border-t border-cream/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-cream/50">© 2026 Harvest Restaurant · NZ Cuisine Award Winner</p>
+      <div class="flex items-center gap-5">
+        <a href="#" aria-label="Instagram" class="text-cream/60 hover:text-gold transition-colors cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" aria-label="Facebook" class="text-cream/60 hover:text-gold transition-colors cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3l.4-3H14V4.3c0-.8.3-1.3 1.5-1.3H17V.4A22 22 0 0 0 14.6 0C12 0 10.5 1.5 10.5 4v2H8v3h2.5v9H14z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // sticky nav background on scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    if (window.scrollY > 40) nav.classList.add('bg-olive/95','backdrop-blur','shadow-md');
+    else nav.classList.remove('bg-olive/95','backdrop-blur','shadow-md');
+  };
+  onScroll(); window.addEventListener('scroll', onScroll, { passive:true });
+
+  // mobile drawer
+  const drawer = document.getElementById('drawer');
+  const open = () => { drawer.classList.add('is-open'); document.body.style.overflow='hidden'; document.getElementById('menuBtn').setAttribute('aria-expanded','true'); };
+  const close = () => { drawer.classList.remove('is-open'); document.body.style.overflow=''; document.getElementById('menuBtn').setAttribute('aria-expanded','false'); };
+  document.getElementById('menuBtn').addEventListener('click', open);
+  document.getElementById('closeBtn').addEventListener('click', close);
+  document.getElementById('drawerBg').addEventListener('click', close);
+  document.querySelectorAll('.drawer-link').forEach(a => a.addEventListener('click', close));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // honour reduced-motion for the pour video: keep the still poster, don't autoplay
+  if (reduce) document.querySelectorAll('video[data-pour]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+
+  // scroll reveal (all variants)
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-l, .reveal-r, .reveal-zoom, .pour').forEach(el => io.observe(el));
+
+  // animated video-card backgrounds: lazy-load & play only while on screen (perf + reduced-motion)
+  const cardVids = document.querySelectorAll('.card-vid');
+  if (cardVids.length){
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !reduce) e.target.play().catch(()=>{});
+        else e.target.pause();
+      });
+    }, { threshold: 0.25 });
+    cardVids.forEach(v => vio.observe(v));
+  }
+
+  // count-up stats
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.count;
+      countIO.unobserve(el);
+      if (reduce){ el.textContent = target; return; }
+      const dur = 1400, start = performance.now();
+      const tick = now => {
+        const p = Math.min((now - start) / dur, 1);
+        el.textContent = Math.round(easeOut(p) * target);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('.count').forEach(el => countIO.observe(el));
+
+  // scroll progress bar + parallax (rAF-throttled)
+  const bar = document.getElementById('progress');
+  const px = document.querySelectorAll('.parallax');
+  let ticking = false;
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    if (!reduce){
+      const vh = window.innerHeight;
+      px.forEach(el => {
+        const r = el.getBoundingClientRect();
+        const offset = ((r.top + r.height / 2) - vh / 2) / vh; // -1..1
+        el.style.transform = `translateY(${(offset * 40).toFixed(1)}px)`;
+      });
+    }
+    ticking = false;
+  };
+  const onScrollFx = () => { if (!ticking){ requestAnimationFrame(update); ticking = true; } };
+  update(); window.addEventListener('scroll', onScrollFx, { passive:true });
+  window.addEventListener('resize', onScrollFx, { passive:true });
+
+  // ===== storytelling hero: Soil → Garden → Fire → Plate (video montage) =====
+  (function(){
+    const bgs   = [...document.querySelectorAll('.chapter-bg')];
+    const texts = [...document.querySelectorAll('.chapter-text')];
+    const steps = [...document.querySelectorAll('.step')];
+    if (!bgs.length) return;
+    const SHOT = 3600;                       // ms each clip/still holds on screen
+    let ci = 0, si = 0, timer = null;
+
+    const shotsOf = i => [...bgs[i].querySelectorAll('img, video')];
+
+    // activate one shot in a chapter; play its video (lazy-loads on first play), pause the rest
+    function playShot(i, k){
+      shotsOf(i).forEach((el, j) => {
+        const on = j === k;
+        el.classList.toggle('shot-active', on);
+        if (el.tagName === 'VIDEO'){
+          if (on && !reduce){ try { el.currentTime = 0; } catch(e){} el.play().catch(()=>{}); }
+          else el.pause();
+        }
+      });
+    }
+
+    function enterChapter(i){
+      bgs.forEach((b,j) => { if (j !== i) b.querySelectorAll('video').forEach(v => v.pause()); }); // stop off-screen clips
+      bgs.forEach((b,j)   => b.classList.toggle('is-active', j === i));
+      texts.forEach((t,j) => t.classList.toggle('is-active', j === i));
+      steps.forEach(s => { s.classList.remove('is-active'); s.querySelector('.bar').style.animation = 'none'; });
+      const st = steps[i];
+      if (st){
+        const bar = st.querySelector('.bar');
+        void st.offsetWidth;                 // reflow → restart the progress bar
+        if (!reduce) bar.style.animation = `barfill ${(shotsOf(i).length * SHOT / 1000)}s linear forwards`;
+        st.classList.add('is-active');
+      }
+    }
+
+    function show(i, k){ if (i !== ci){ ci = i; enterChapter(i); } si = k; playShot(i, k); }
+    function advance(){
+      const n = shotsOf(ci).length;
+      if (si + 1 < n) show(ci, si + 1); else show((ci + 1) % bgs.length, 0);
+      schedule();
+    }
+    function schedule(){ if (reduce) return; clearTimeout(timer); timer = setTimeout(advance, SHOT); }
+    function go(i){ clearTimeout(timer); show(i, 0); schedule(); }   // rail click → jump to chapter
+
+    steps.forEach((s,i) => s.addEventListener('click', () => go(i)));
+
+    const hero = document.getElementById('top');
+    hero.addEventListener('mouseenter', () => clearTimeout(timer));  // pause advance; current clip keeps playing
+    hero.addEventListener('mouseleave', schedule);
+    // pause every clip while the hero is off-screen (perf)
+    new IntersectionObserver((e) => {
+      if (e[0].isIntersecting){ const el = shotsOf(ci)[si]; if (el && el.tagName === 'VIDEO' && !reduce) el.play().catch(()=>{}); schedule(); }
+      else { clearTimeout(timer); bgs.forEach((_,i) => shotsOf(i).forEach(el => el.tagName === 'VIDEO' && el.pause())); }
+    }, { threshold: 0.2 }).observe(hero);
+
+    enterChapter(0); show(0, 0); schedule();
+  })();
+</script>
+</body>
+</html>
